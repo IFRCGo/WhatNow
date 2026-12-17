@@ -89,3 +89,18 @@ ingress:
         - hosts:
               - "whatnow.jazusoft.com"
           secretName: "jazusoft.certificates.secret"
+
+redirectIngress:
+    enabled: true
+    annotations:
+        kubernetes.io/ingress.class: nginx
+        nginx.ingress.kubernetes.io/ssl-redirect: "true"
+        nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+        nginx.ingress.kubernetes.io/permanent-redirect: "https://preparemessages.ifrc.org$request_uri"
+        nginx.ingress.kubernetes.io/permanent-redirect-code: "301"
+    hosts:
+        - host: "whatnow.ifrc.org"
+    tls:
+        - hosts:
+              - "whatnow.ifrc.org"
+          secretName: "ifrc.certificates.secret"
