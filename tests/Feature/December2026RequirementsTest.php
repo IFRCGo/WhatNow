@@ -3,9 +3,6 @@
 namespace Tests\Feature;
 
 use App\Classes\RcnApi\Entities\InstructionTranslation;
-use App\Http\Controllers\WhatNow\InstructionController;
-use Illuminate\Http\Request;
-use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -61,6 +58,20 @@ class December2026RequirementsTest extends TestCase
             $this->assertArrayHasKey("{$stage}_extra", $es['content']['edit_whatnow']);
         }
 
+        // Migrated message publish selection UI keys
+        foreach ([
+            'max_published_key_messages_reached',
+            'migrated_messages_banner',
+            'publish_message_toggle',
+            'message_published_badge',
+            'message_unpublished_badge',
+            'published_counter',
+            'unpublished_messages_note',
+        ] as $key) {
+            $this->assertNotEmpty($en['content']['edit_whatnow'][$key] ?? null, "Missing EN key: {$key}");
+            $this->assertNotEmpty($es['content']['edit_whatnow'][$key] ?? null, "Missing ES key: {$key}");
+        }
+
         // HU-06 Info pop-ups preserved
         $this->assertNotEmpty($en['content']['edit_whatnow']['safety_tool']);
         $this->assertNotEmpty($en['content']['edit_whatnow']['supporting_tool']);
@@ -82,7 +93,7 @@ class December2026RequirementsTest extends TestCase
     }
 
     #[Test]
-    public function validation_rejects_more_than_10_safety_tip_messages_per_stage()
+    public function validation_rejects_more_than_10_published_safety_tip_messages_per_stage()
     {
         $elevenMessages = array_fill(0, 11, [
             'title' => 'Safety tip',
@@ -103,18 +114,73 @@ class December2026RequirementsTest extends TestCase
                     ],
                 ],
             ],
-        ], [
-            'translations.*.stages' => 'nullable|array',
-            'translations.*.stages.*' => 'nullable|array|max:' . InstructionTranslation::MAX_KEY_MESSAGES_PER_STAGE,
-            'translations.*.stages.*.*.content' => 'nullable|array|max:' . InstructionTranslation::MAX_SUPPORTING_MESSAGES_PER_KEY_MESSAGE,
-        ]);
+        ], $this->stageValidationRules());
 
         $this->assertTrue($validator->fails());
         $this->assertArrayHasKey('translations.0.stages.before', $validator->errors()->toArray());
     }
 
     #[Test]
-    public function validation_rejects_more_than_5_supporting_messages_per_safety_tip()
+    public function validation_allows_more_than_10_migrated_messages_when_at_most_10_are_published()
+    {
+        $migratedMessages = array_merge(
+            array_fill(0, 10, [
+                'title' => 'Selected Safety Tip',
+                'published' => true,
+                'content' => ['1', '2', '3', '4', '5'],
+            ]),
+            array_fill(0, 14, [
+                'title' => 'Preserved Unpublished Tip',
+                'published' => false,
+                'content' => ['1', '2', '3', '4', '5', '6'],
+            ])
+        );
+
+        $validator = validator([
+            'translations' => [
+                [
+                    'stages' => [
+                        'before' => $migratedMessages,
+                    ],
+                ],
+            ],
+        ], $this->stageValidationRules());
+
+        $this->assertFalse($validator->fails());
+    }
+
+    #[Test]
+    public function validation_rejects_migrated_stage_when_more_than_10_messages_are_marked_published()
+    {
+        $migratedMessages = array_merge(
+            array_fill(0, 11, [
+                'title' => 'Selected Safety Tip',
+                'published' => true,
+                'content' => ['Supporting line'],
+            ]),
+            array_fill(0, 13, [
+                'title' => 'Preserved Unpublished Tip',
+                'published' => false,
+                'content' => ['Supporting line'],
+            ])
+        );
+
+        $validator = validator([
+            'translations' => [
+                [
+                    'stages' => [
+                        'before' => $migratedMessages,
+                    ],
+                ],
+            ],
+        ], $this->stageValidationRules());
+
+        $this->assertTrue($validator->fails());
+        $this->assertArrayHasKey('translations.0.stages.before', $validator->errors()->toArray());
+    }
+
+    #[Test]
+    public function validation_rejects_more_than_5_supporting_messages_per_published_safety_tip()
     {
         $validator = validator([
             'countryCode' => 'USA',
@@ -129,20 +195,17 @@ class December2026RequirementsTest extends TestCase
                         'during' => [
                             [
                                 'title' => 'Drop, Cover, Hold On',
+                                'published' => true,
                                 'content' => ['1', '2', '3', '4', '5', '6'],
                             ],
                         ],
                     ],
                 ],
             ],
-        ], [
-            'translations.*.stages' => 'nullable|array',
-            'translations.*.stages.*' => 'nullable|array|max:' . InstructionTranslation::MAX_KEY_MESSAGES_PER_STAGE,
-            'translations.*.stages.*.*.content' => 'nullable|array|max:' . InstructionTranslation::MAX_SUPPORTING_MESSAGES_PER_KEY_MESSAGE,
-        ]);
+        ], $this->stageValidationRules());
 
         $this->assertTrue($validator->fails());
-        $this->assertArrayHasKey('translations.0.stages.during.0.content', $validator->errors()->toArray());
+        $this->assertArrayHasKey('translations.0.stages.during', $validator->errors()->toArray());
     }
 
     #[Test]
@@ -150,6 +213,7 @@ class December2026RequirementsTest extends TestCase
     {
         $tenMessages = array_fill(0, 10, [
             'title' => 'Safety tip',
+            'published' => true,
             'content' => ['1', '2', '3', '4', '5'],
         ]);
 
@@ -163,12 +227,23 @@ class December2026RequirementsTest extends TestCase
                     ],
                 ],
             ],
-        ], [
-            'translations.*.stages' => 'nullable|array',
-            'translations.*.stages.*' => 'nullable|array|max:' . InstructionTranslation::MAX_KEY_MESSAGES_PER_STAGE,
-            'translations.*.stages.*.*.content' => 'nullable|array|max:' . InstructionTranslation::MAX_SUPPORTING_MESSAGES_PER_KEY_MESSAGE,
-        ]);
+        ], $this->stageValidationRules());
 
         $this->assertFalse($validator->fails());
+    }
+
+    private function stageValidationRules(): array
+    {
+        return [
+            'translations.*.stages' => 'nullable|array',
+            'translations.*.stages.*' => [
+                'nullable',
+                'array',
+                InstructionTranslation::publishedKeyMessagesLimitRule(),
+                InstructionTranslation::supportingMessagesLimitRule(),
+            ],
+            'translations.*.stages.*.*.published' => 'sometimes|boolean',
+            'translations.*.stages.*.*.content' => 'nullable|array',
+        ];
     }
 }

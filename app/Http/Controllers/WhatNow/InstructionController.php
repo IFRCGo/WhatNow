@@ -435,11 +435,14 @@ final class InstructionController extends ApiController
             'translations.*.description' => 'required|string',
             'translations.*.webUrl' => 'nullable|url',
             'translations.*.stages' => 'nullable|array',
-            'translations.*.stages.*' => 'nullable|array|max:' . InstructionTranslation::MAX_KEY_MESSAGES_PER_STAGE,
-            'translations.*.stages.*.*.content' => 'nullable|array|max:' . InstructionTranslation::MAX_SUPPORTING_MESSAGES_PER_KEY_MESSAGE,
-        ], [
-            'translations.*.stages.*.max' => 'Each stage may contain at most ' . InstructionTranslation::MAX_KEY_MESSAGES_PER_STAGE . ' Safety Tip Messages.',
-            'translations.*.stages.*.*.content.max' => 'Each Safety Tip Message may contain at most ' . InstructionTranslation::MAX_SUPPORTING_MESSAGES_PER_KEY_MESSAGE . ' supporting messages.',
+            'translations.*.stages.*' => [
+                'nullable',
+                'array',
+                InstructionTranslation::publishedKeyMessagesLimitRule(),
+                InstructionTranslation::supportingMessagesLimitRule(),
+            ],
+            'translations.*.stages.*.*.published' => 'sometimes|boolean',
+            'translations.*.stages.*.*.content' => 'nullable|array',
         ]);
 
         $data = $request->all();
@@ -554,11 +557,14 @@ final class InstructionController extends ApiController
             'translations.*.description' => 'required|string',
             'translations.*.webUrl' => 'nullable|url',
             'translations.*.stages' => 'nullable|array',
-            'translations.*.stages.*' => 'nullable|array|max:' . InstructionTranslation::MAX_KEY_MESSAGES_PER_STAGE,
-            'translations.*.stages.*.*.content' => 'nullable|array|max:' . InstructionTranslation::MAX_SUPPORTING_MESSAGES_PER_KEY_MESSAGE,
-        ], [
-            'translations.*.stages.*.max' => 'Each stage may contain at most ' . InstructionTranslation::MAX_KEY_MESSAGES_PER_STAGE . ' Safety Tip Messages.',
-            'translations.*.stages.*.*.content.max' => 'Each Safety Tip Message may contain at most ' . InstructionTranslation::MAX_SUPPORTING_MESSAGES_PER_KEY_MESSAGE . ' supporting messages.',
+            'translations.*.stages.*' => [
+                'nullable',
+                'array',
+                InstructionTranslation::publishedKeyMessagesLimitRule(),
+                InstructionTranslation::supportingMessagesLimitRule(),
+            ],
+            'translations.*.stages.*.*.published' => 'sometimes|boolean',
+            'translations.*.stages.*.*.content' => 'nullable|array',
         ]);
 
         $data = $request->all();
@@ -711,11 +717,14 @@ final class InstructionController extends ApiController
             'title' => 'required|string',
             'description' => 'required|string',
             'stages' => 'array',
-            'stages.*' => 'nullable|array|max:' . InstructionTranslation::MAX_KEY_MESSAGES_PER_STAGE,
-            'stages.*.*.content' => 'nullable|array|max:' . InstructionTranslation::MAX_SUPPORTING_MESSAGES_PER_KEY_MESSAGE,
-        ], [
-            'stages.*.max' => 'Each stage may contain at most ' . InstructionTranslation::MAX_KEY_MESSAGES_PER_STAGE . ' Safety Tip Messages.',
-            'stages.*.*.content.max' => 'Each Safety Tip Message may contain at most ' . InstructionTranslation::MAX_SUPPORTING_MESSAGES_PER_KEY_MESSAGE . ' supporting messages.',
+            'stages.*' => [
+                'nullable',
+                'array',
+                InstructionTranslation::publishedKeyMessagesLimitRule(),
+                InstructionTranslation::supportingMessagesLimitRule(),
+            ],
+            'stages.*.*.published' => 'sometimes|boolean',
+            'stages.*.*.content' => 'nullable|array',
         ]);
 
         $translation = InstructionTranslation::createFromRequest($request->all());

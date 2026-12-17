@@ -493,6 +493,18 @@ export default {
       } else {
         this.validations.description = true
       }
+      const stages = (this.content.translations[this.langCode] && this.content.translations[this.langCode].stages) || {}
+      for (const stageKey of Object.keys(stages)) {
+        const stageMessages = Array.isArray(stages[stageKey]) ? stages[stageKey] : []
+        const publishedCount = stageMessages.filter(msg => msg && msg.published !== false).length
+        if (publishedCount > 10) {
+          isValid = false
+          if (this.$noty) {
+            this.$noty.error(this.$t('content.edit_whatnow.max_published_key_messages_reached'))
+          }
+          break
+        }
+      }
       this.validations.validated = true
       return isValid
     },

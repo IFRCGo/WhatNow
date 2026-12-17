@@ -33,29 +33,57 @@
       </div>
       <div v-if="!this.disabled && canEdit" class="d-flex flex-column align-items-end">
         <div class="d-flex align-items-center mb-2">
-          <span class="message-limit-counter mr-3" :class="{ 'text-danger': isMaxKeyMessagesReached }">
-            {{ keyMessages.length }} / {{ maxKeyMessages }}
+          <span class="message-limit-counter mr-3" :class="{ 'text-danger': isOverPublishedLimit || isMaxKeyMessagesReached }">
+            <template v-if="hasExcessMessages || publishedKeyMessagesCount !== keyMessages.length">
+              {{ $t('content.edit_whatnow.published_counter', { published: publishedKeyMessagesCount, max: maxKeyMessages, total: keyMessages.length }) }}
+            </template>
+            <template v-else>
+              {{ keyMessages.length }} / {{ maxKeyMessages }}
+            </template>
           </span>
           <b-button size="sm" variant="outline-primary" @click="addKeyMessage" :disabled="isMaxKeyMessagesReached" class="btn">
             {{ $t('content.edit_whatnow.add_key_message') }}
           </b-button>
         </div>
-        <small v-if="isMaxKeyMessagesReached" class="text-danger mb-2">
+        <small v-if="hasExcessMessages && isMaxPublishedReached" class="text-danger mb-2">
+          {{ $t('content.edit_whatnow.max_published_key_messages_reached') }}
+        </small>
+        <small v-else-if="isMaxKeyMessagesReached" class="text-danger mb-2">
           {{ $t('content.edit_whatnow.max_key_messages_reached') }}
         </small>
       </div>
     </div>
     <b-card
       :class="`mb-3 key-message-card key-message-card-${instructionName} bg-grey`">
+      <b-alert
+        v-if="hasExcessMessages"
+        show
+        :variant="isOverPublishedLimit ? 'danger' : 'info'"
+        class="mb-3"
+      >
+        {{ $t('content.edit_whatnow.migrated_messages_banner', { total: keyMessages.length, max: maxKeyMessages, selected: publishedKeyMessagesCount }) }}
+      </b-alert>
       <!-- We have to use n in x here as you cannot directly mutate an object in a v-model -->
-      <transition-group v-for="(message, index) in keyMessages" :key="`message-${index}`" name="fade-slide" tag="ol" class="pt-4 whatnow-instruction-list">
+      <transition-group
+        v-for="(message, index) in keyMessages"
+        :key="`message-${index}`"
+        name="fade-slide"
+        tag="ol"
+        :class="['pt-4', 'whatnow-instruction-list', { 'whatnow-instruction-list--unpublished': !message.published }]"
+      >
         <div class="mb-5" :key="`title-${index}`">
-          <div class="mb-3 d-flex align-items-center justify-content-between">
+          <div class="mb-3 d-flex align-items-center justify-content-between flex-wrap">
             <div class="d-flex align-items-center">
-              <label class="key-message-label" :for="`${instructionName}-title-${index}`">
+              <label class="key-message-label mb-0" :for="`${instructionName}-title-${index}`">
                 {{ $t('content.edit_whatnow.key_message_label') }}
               </label>
-              <div class="mx-5 tooltip-container">
+              <b-badge
+                :variant="message.published ? 'success' : 'secondary'"
+                class="ml-3"
+              >
+                {{ $t(message.published ? 'content.edit_whatnow.message_published_badge' : 'content.edit_whatnow.message_unpublished_badge') }}
+              </b-badge>
+              <div class="mx-4 tooltip-container">
                 <span
                   class="more-info-icon"
                   @mouseover="activeTooltip = `safety-${index}`"
@@ -68,8 +96,20 @@
                 </div>
               </div>
             </div>
-            <div>
-              <b-button class="btn-delete-key-message" variant="light" @click="deleteKeyMessage(message.key)">
+            <div class="d-flex align-items-center">
+              <b-form-checkbox
+                v-if="!disabled"
+                switch
+                size="sm"
+                :id="`${instructionName}-publish-${index}`"
+                v-model="message.published"
+                :disabled="!canEdit || (!message.published && isMaxPublishedReached)"
+                @change="onPublishToggle(message)"
+                class="mr-3 mb-0 publish-toggle-control"
+              >
+                {{ $t('content.edit_whatnow.publish_message_toggle') }}
+              </b-form-checkbox>
+              <b-button v-if="canEdit" class="btn-delete-key-message" variant="light" @click="deleteKeyMessage(message.key)">
                 <i class="fas fa-trash"></i>
               </b-button>
             </div>
@@ -134,7 +174,7 @@
     <b-modal size="xl"  ref="keyMessagePreviewer" :hide-footer="true" id="pre-image" centered :hide-header="true">
       <whatnowPreviewer
         :eventType="eventType"
-        :keyMessage="instructions"
+        :keyMessage="publishedInstructions"
         :stageName="instructionName"
         :title="title"
         :description="description"
@@ -167,7 +207,7 @@ export default {
   },
   mounted() {
     this.keyMessages = this.instructions.map(instruction => {
-      const { content = [], title } = instruction;
+      const { content = [], title, published } = instruction;
       const supportingMessages = content.map((message) => {
         return ({
           message,
@@ -176,6 +216,7 @@ export default {
       });
       return {
         title,
+        published: published !== undefined ? Boolean(published) : true,
         supportingMessages,
         key: Math.random().toString(36).substr(2, 10)
       }
@@ -191,10 +232,21 @@ export default {
       }
       this.keyMessages.push({
         title: '',
+        published: !this.isMaxPublishedReached,
         supportingMessages: [],
         key: Math.random().toString(36).substr(2, 10)
       });
       this.instructionChange();
+    },
+    onPublishToggle(message) {
+      if (this.publishedKeyMessagesCount > this.maxKeyMessages) {
+        message.published = false
+        if (this.$noty) {
+          this.$noty.error(this.$t('content.edit_whatnow.max_published_key_messages_reached'))
+        }
+        return
+      }
+      this.instructionChange()
     },
     addSupportingMessage(index) {
       if (this.isMaxSupportingMessagesReached(index)) {
@@ -218,6 +270,7 @@ export default {
         instructionName: this.instructionName,
         instructions: this.keyMessages.map((keyMessage) => ({
           title: keyMessage.title,
+          published: Boolean(keyMessage.published),
           content: keyMessage.supportingMessages.map((supportingMessage) => supportingMessage.message)
         })),
       })
@@ -243,8 +296,29 @@ export default {
     canEdit() {
       return this.can(this.user, permissionsList.CONTENT_EDIT);
     },
+    publishedKeyMessagesCount() {
+      return this.keyMessages.filter(message => message.published !== false).length;
+    },
+    hasExcessMessages() {
+      return this.keyMessages.length > this.maxKeyMessages;
+    },
     isMaxKeyMessagesReached() {
       return this.keyMessages.length >= this.maxKeyMessages;
+    },
+    isMaxPublishedReached() {
+      return this.publishedKeyMessagesCount >= this.maxKeyMessages;
+    },
+    isOverPublishedLimit() {
+      return this.publishedKeyMessagesCount > this.maxKeyMessages;
+    },
+    publishedInstructions() {
+      return this.keyMessages
+        .filter(message => message.published !== false)
+        .map(message => ({
+          title: message.title,
+          published: true,
+          content: message.supportingMessages.map(supportingMessage => supportingMessage.message)
+        }));
     },
     ...mapGetters({
       user: 'auth/user'
@@ -441,6 +515,19 @@ export default {
 .tooltip-container:hover .custom-tooltip {
   opacity: 1;
   visibility: visible;
+}
+
+.whatnow-instruction-list--unpublished {
+  opacity: 0.72;
+  border-left: 3px dashed #9e9e9e;
+  padding-left: 14px !important;
+  margin-bottom: 16px !important;
+}
+
+.publish-toggle-control {
+  font-size: 13px;
+  font-weight: 500;
+  color: $text-dark;
 }
 
 </style>

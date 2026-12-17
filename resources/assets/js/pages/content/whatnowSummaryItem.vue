@@ -48,20 +48,22 @@ export default {
     }
   },
   mounted() {
-    this.keyMessages = this.instructions.map(instruction => {
-      const { content = [], title } = instruction;
-      const supportingMessages = content.map((message) => {
-        return ({
-          message,
+    this.keyMessages = this.instructions
+      .filter(instruction => instruction && instruction.published !== false)
+      .map(instruction => {
+        const { content = [], title } = instruction;
+        const supportingMessages = content.map((message) => {
+          return ({
+            message,
+            key: Math.random().toString(36).substr(2, 10)
+          })
+        });
+        return {
+          title,
+          supportingMessages,
           key: Math.random().toString(36).substr(2, 10)
-        })
-      });
-      return {
-        title,
-        supportingMessages,
-        key: Math.random().toString(36).substr(2, 10)
-      }
-    })
+        }
+      })
   },
   methods: {
     addKeyMessage() {
