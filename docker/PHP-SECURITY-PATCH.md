@@ -66,7 +66,7 @@ build also verifies the runtime and production platform requirements. `.env`,
 local dependencies and certificate/secret files are excluded from the build
 context. Swagger's public URL must be supplied with `--build-arg SWAGGER_URL=...`.
 Configure the `SWAGGER_URL_QA` and `SWAGGER_URL_PROD` GitHub Actions repository
-variables with the full public API URL for each deployment. The workflows pass
+variables or secrets with the full public API URL for each deployment. The workflows pass
 the corresponding value to Docker and stop if it is missing. The Dockerfile has
 no default deployment URL.
 

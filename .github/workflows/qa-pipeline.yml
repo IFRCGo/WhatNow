@@ -49,9 +49,9 @@ jobs:
                   password: ${{ secrets.REGISTRY_PASSWORD }}
             - name: Build, verify and push image
               env:
-                  SWAGGER_URL: ${{ vars.SWAGGER_URL_QA }}
+                  SWAGGER_URL: ${{ vars.SWAGGER_URL_QA || secrets.SWAGGER_URL_QA }}
               run: |
-                  : "${SWAGGER_URL:?Set the SWAGGER_URL_QA repository variable}"
+                  : "${SWAGGER_URL:?Set the SWAGGER_URL_QA repository variable or secret}"
                   docker build --pull --build-arg "SWAGGER_URL=$SWAGGER_URL" -t ${{ secrets.REGISTRY_LOGIN_SERVER }}/whatnow-qa:${{ github.sha }} -f ./docker/Dockerfile .
                   bash docker/test-php-runtime.sh ${{ secrets.REGISTRY_LOGIN_SERVER }}/whatnow-qa:${{ github.sha }}
                   docker tag ${{ secrets.REGISTRY_LOGIN_SERVER }}/whatnow-qa:${{ github.sha }} ${{ secrets.REGISTRY_LOGIN_SERVER }}/whatnow-qa:latest
