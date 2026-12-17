@@ -5,6 +5,10 @@
 
     RewriteEngine On
 
+    # Redirect whatnow.ifrc.org to preparemessages.ifrc.org preserving path and query parameters
+    RewriteCond %{HTTP_HOST} ^whatnow\.ifrc\.org$ [NC]
+    RewriteRule ^(.*)$ https://preparemessages.ifrc.org/$1 [R=301,L,QSA]
+
     # Redirect Trailing Slashes If Not A Folder...
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_URI} (.+)/$
