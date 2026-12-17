@@ -9,12 +9,12 @@
           <div class="mx-5 tooltip-container">
             <span
               class="more-info-icon"
-              @mouseover="showTooltip = true"
-              @mouseleave="showTooltip = false"
+              @mouseover="activeTooltip = 'stage'"
+              @mouseleave="activeTooltip = null"
               >
               <fa :icon="['fas', 'info-circle']" />
             </span>
-            <div v-if="showTooltip" class="custom-tooltip">
+            <div v-if="activeTooltip === 'stage'" class="custom-tooltip">
               {{ $t(`content.edit_whatnow.${instructionName}_extra`) }}
             </div>
           </div>
@@ -31,10 +31,18 @@
           </p>
         </b-collapse>
       </div>
-      <div v-if="!this.disabled && canEdit">
-        <b-button size="sm" variant="outline-primary" @click="addKeyMessage" class="btn mb-2">
-          {{ $t('content.edit_whatnow.add_key_message') }}
-        </b-button>
+      <div v-if="!this.disabled && canEdit" class="d-flex flex-column align-items-end">
+        <div class="d-flex align-items-center mb-2">
+          <span class="message-limit-counter mr-3" :class="{ 'text-danger': isMaxKeyMessagesReached }">
+            {{ keyMessages.length }} / {{ maxKeyMessages }}
+          </span>
+          <b-button size="sm" variant="outline-primary" @click="addKeyMessage" :disabled="isMaxKeyMessagesReached" class="btn">
+            {{ $t('content.edit_whatnow.add_key_message') }}
+          </b-button>
+        </div>
+        <small v-if="isMaxKeyMessagesReached" class="text-danger mb-2">
+          {{ $t('content.edit_whatnow.max_key_messages_reached') }}
+        </small>
       </div>
     </div>
     <b-card
@@ -50,12 +58,12 @@
               <div class="mx-5 tooltip-container">
                 <span
                   class="more-info-icon"
-                  @mouseover="showTooltip = true"
-                  @mouseleave="showTooltip = false"
+                  @mouseover="activeTooltip = `safety-${index}`"
+                  @mouseleave="activeTooltip = null"
                   >
                   <fa :icon="['fas', 'info-circle']"/>
                 </span>
-                <div v-if="showTooltip" class="custom-tooltip">
+                <div v-if="activeTooltip === `safety-${index}`" class="custom-tooltip">
                   {{ $t(`content.edit_whatnow.safety_tool`) }}
                 </div>
               </div>
@@ -78,20 +86,28 @@
             <div class="mx-5 tooltip-container">
                 <span
                   class="more-info-icon"
-                  @mouseover="showTooltip = true"
-                  @mouseleave="showTooltip = false"
+                  @mouseover="activeTooltip = `supporting-${index}`"
+                  @mouseleave="activeTooltip = null"
                 >
                   <fa :icon="['fas', 'info-circle']"/>
                 </span>
-              <div v-if="showTooltip" class="custom-tooltip">
+              <div v-if="activeTooltip === `supporting-${index}`" class="custom-tooltip">
                 {{ $t(`content.edit_whatnow.supporting_tool`) }}
               </div>
             </div>
           </div>
-          <div>
-            <b-button size="sm" variant="outline-primary" @click="addSupportingMessage(index)" class="btn mb-2">
-              {{ $t('content.edit_whatnow.add_supporting_message') }}
-            </b-button>
+          <div class="d-flex flex-column align-items-end">
+            <div class="d-flex align-items-center mb-2">
+              <span class="message-limit-counter mr-3" :class="{ 'text-danger': isMaxSupportingMessagesReached(index) }">
+                {{ message.supportingMessages.length }} / {{ maxSupportingMessages }}
+              </span>
+              <b-button size="sm" variant="outline-primary" @click="addSupportingMessage(index)" :disabled="isMaxSupportingMessagesReached(index)" class="btn">
+                {{ $t('content.edit_whatnow.add_supporting_message') }}
+              </b-button>
+            </div>
+            <small v-if="isMaxSupportingMessagesReached(index)" class="text-danger mb-2">
+              {{ $t('content.edit_whatnow.max_supporting_messages_reached') }}
+            </small>
           </div>
         </div>
         <li v-for="(instruction, n) in message.supportingMessages" class="mb-4"
@@ -144,7 +160,9 @@ export default {
       instructionsCopy: [],
       permissions: permissionsList,
       keyMessages: [],
-      showTooltip: false
+      activeTooltip: null,
+      maxKeyMessages: 10,
+      maxSupportingMessages: 5
     }
   },
   mounted() {
@@ -165,19 +183,35 @@ export default {
   },
   methods: {
     addKeyMessage() {
+      if (this.isMaxKeyMessagesReached) {
+        if (this.$noty) {
+          this.$noty.error(this.$t('content.edit_whatnow.max_key_messages_reached'))
+        }
+        return
+      }
       this.keyMessages.push({
         title: '',
         supportingMessages: [],
         key: Math.random().toString(36).substr(2, 10)
       });
-      instructionChange();
+      this.instructionChange();
     },
     addSupportingMessage(index) {
+      if (this.isMaxSupportingMessagesReached(index)) {
+        if (this.$noty) {
+          this.$noty.error(this.$t('content.edit_whatnow.max_supporting_messages_reached'))
+        }
+        return
+      }
       this.keyMessages[index].supportingMessages.push({
         message: '',
         key: Math.random().toString(36).substr(2, 10)
       })
-      instructionChange();
+      this.instructionChange();
+    },
+    isMaxSupportingMessagesReached(index) {
+      const msg = this.keyMessages[index]
+      return !!(msg && msg.supportingMessages.length >= this.maxSupportingMessages)
     },
     instructionChange() {
       this.$emit('instructionUpdate', {
@@ -208,6 +242,9 @@ export default {
   computed: {
     canEdit() {
       return this.can(this.user, permissionsList.CONTENT_EDIT);
+    },
+    isMaxKeyMessagesReached() {
+      return this.keyMessages.length >= this.maxKeyMessages;
     },
     ...mapGetters({
       user: 'auth/user'
@@ -302,6 +339,18 @@ export default {
   background-color: $cad-solid-bg-2;
   padding: 18px 13px 23px 21px;
 
+  &-before {
+    border-color: $before;
+  }
+
+  &-during {
+    border-color: $during;
+  }
+
+  &-after {
+    border-color: $after;
+  }
+
   &-immediate {
     border-color: $immediate;
   }
@@ -314,6 +363,7 @@ export default {
     border-color: $anticipated;
   }
 
+  &-mitigate_risk,
   &-mitigate_risks {
     border-color: $mitigate_risks;
   }

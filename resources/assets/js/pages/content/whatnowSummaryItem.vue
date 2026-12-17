@@ -211,6 +211,18 @@ export default {
     padding: 9px 11px;
   }
 
+  &-before {
+    border-color: $before;
+  }
+
+  &-during {
+    border-color: $during;
+  }
+
+  &-after {
+    border-color: $after;
+  }
+
   &-immediate {
     border-color: $immediate;
   }
@@ -223,6 +235,7 @@ export default {
     border-color: $anticipated;
   }
 
+  &-mitigate_risk,
   &-mitigate_risks {
     border-color: $mitigate_risks;
   }

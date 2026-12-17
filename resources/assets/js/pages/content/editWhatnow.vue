@@ -339,21 +339,32 @@ export default {
         description: false
       },
       instructionNames: [
-        'immediate',
-        'warning',
-        'anticipated',
+        'before',
+        'during',
+        'after',
         'assess_and_plan',
         'mitigate_risk',
-        'prepare_to_respond',
-        'recover'
+        'prepare_to_respond'
       ],
       changedItems: [],
       urgencyLevels: [
         {
-          value: 'early_warning',
-          text: this.$t('content.edit_whatnow.early_warning'),
-          stages: ['immediate', 'warning', 'anticipated'],
-          description: this.$t('content.edit_whatnow.early_warning_description')
+          value: 'before',
+          text: this.$t('content.edit_whatnow.before'),
+          stages: ['before'],
+          description: this.$t('content.edit_whatnow.before_description')
+        },
+        {
+          value: 'during',
+          text: this.$t('content.edit_whatnow.during'),
+          stages: ['during'],
+          description: this.$t('content.edit_whatnow.during_description')
+        },
+        {
+          value: 'after',
+          text: this.$t('content.edit_whatnow.after'),
+          stages: ['after'],
+          description: this.$t('content.edit_whatnow.after_description')
         },
         {
           value: 'disaster_risk_reduction',
@@ -361,17 +372,12 @@ export default {
           stages: ['assess_and_plan', 'mitigate_risk', 'prepare_to_respond'],
           description: this.$t('content.edit_whatnow.disaster_risk_reduction_description')
         },
-        {
-          value: 'recovery',
-          text: this.$t('content.edit_whatnow.recover_title'),
-          stages: ['recover'],
-          description: this.$t('content.edit_whatnow.recovery_description')
-        },
       ],
       urgencyCollapses: {
-        early_warning: true,
-        disaster_risk_reduction: true,
-        recovery: true
+        before: true,
+        during: true,
+        after: true,
+        disaster_risk_reduction: true
       },
       newHazardTypeLoading: false,
     }

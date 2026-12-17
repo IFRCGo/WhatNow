@@ -20,12 +20,11 @@ export class ContentTranslation {
 
 const createStages = (stages) => {
   return {
-    immediate: stages.immediate || [],
-    warning: stages.warning || [],
-    anticipated: stages.anticipated || [],
+    before: stages.before || [],
+    during: stages.during || [],
+    after: stages.after || [],
     assess_and_plan: stages.assess_and_plan || [],
     mitigate_risk: stages.mitigate_risk || [],
-    prepare_to_respond: stages.prepare_to_respond || [],
-    recover: stages.recover || []
+    prepare_to_respond: stages.prepare_to_respond || []
   }
 }

@@ -8,14 +8,17 @@ use Illuminate\Support\Collection;
 class InstructionTranslation implements \JsonSerializable, Arrayable
 {
     const EVENT_STAGES = [
-        'immediate',
-        'warning',
-        'anticipated',
+        'before',
+        'during',
+        'after',
         'assess_and_plan',
         'mitigate_risk',
         'prepare_to_respond',
-        'recover'
     ];
+
+    const MAX_KEY_MESSAGES_PER_STAGE = 10;
+
+    const MAX_SUPPORTING_MESSAGES_PER_KEY_MESSAGE = 5;
 
 
     protected $id;

@@ -1,26 +1,25 @@
 <template>
   <div>
-    <b-row class="head-component">
-      <b-col>
-        <div>
+    <b-row class="head-component no-gutters align-items-start">
+      <b-col cols="12" lg="6" class="hero-left-col">
+        <div class="hero-splash-wrapper">
           <img class="head-img mt-negative-header" :src="src('landingHead')">
           <div class="top-head">
-            <p class="whatnow-tag">#WhatNow</p>
-            <h2 class="white-subtitle-top">{{ $t('landing.head_1') }}</h2>
-            <h2 class="white-subtitle">{{ $t('landing.head_2') }}</h2>
-            <p class="white-text mt-4 pre-line line-height-50">{{ $t('landing.head_text') }}</p>
-            <div class="bottom-head">
-              <p class="bottom-head-text pre-line">
-                {{ $t('landing.head_bottom') }}
-              </p>
-              <b-button class="btn-primary s-up-btn mt-4" @click="$router.push('/register')">
-                {{ $t('landing.signup') }}
-              </b-button>
-            </div>
+            <p class="whatnow-tag">{{ $t('landing.head_title') }}</p>
+            <h2 class="white-subtitle-top">{{ $t('landing.head_1') }} {{ $t('landing.head_2') }}</h2>
+            <p class="white-text pre-line">{{ $t('landing.head_text') }}</p>
           </div>
         </div>
+        <div class="bottom-head">
+          <p class="bottom-head-text pre-line">
+            {{ $t('landing.head_bottom') }}
+          </p>
+          <b-button class="btn-primary s-up-btn mt-3" @click="$router.push('/register')">
+            {{ $t('landing.signup') }}
+          </b-button>
+        </div>
       </b-col>
-      <b-col class="map-column">
+      <b-col cols="12" lg="6" class="map-column">
         <img class="map-img" :src="src('mapImg')">
       </b-col>
     </b-row>
@@ -324,42 +323,52 @@ export default {
 </script>
 <style scoped>
 
+.hero-left-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.hero-splash-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.top-head {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 8% 22% 14% 7%;
+  color: white;
+}
+
 .whatnow-tag {
   color: white;
-  font-size: 3rem;
-  font-weight: 600;
-  margin-bottom: 0.25rem;
+  font-size: clamp(1.35rem, 2.2vw, 2.35rem);
+  font-weight: 700;
+  line-height: 1.15;
+  margin-bottom: 0.45rem;
 }
 
 .pre-line {
   white-space: pre-line;
 }
 
-.top-head {
-  position: relative;
-  left: 3rem;
-  bottom: 20rem;
-  max-width: 640px;
-}
-
-.white-subtitle {
-  color: white;
-  font-size: 3rem;
-  margin-top: 0; /* Asegurarse de que no haya margen en pantallas grandes */
-  margin-bottom: 0; /* Mantener consistencia entre los headings */
-}
 .white-subtitle-top {
   color: white;
-  font-size: 3rem;
-  margin-top: 0; /* Asegurarse de que no haya margen en pantallas grandes */
-  margin-bottom: 0; /* Mantener consistencia entre los headings */
+  font-size: clamp(1rem, 1.45vw, 1.5rem);
+  font-weight: 500;
+  line-height: 1.25;
+  margin-top: 0;
+  margin-bottom: 0.75rem;
 }
 
 .white-text {
-  color: white;
-  line-height: 1.5rem;
-  font-size: 1.2rem;
-
+  color: rgba(255, 255, 255, 0.95);
+  line-height: 1.4;
+  font-size: clamp(0.8rem, 0.95vw, 1rem);
+  margin-bottom: 0;
 }
 
 .center {
@@ -371,14 +380,18 @@ export default {
 
 .head-img {
   width: 100%;
+  height: auto;
+  display: block;
 }
 
 .map-img {
   width: 100%;
+  height: auto;
+  display: block;
 }
 
 .it-works {
-  margin-top: -15rem;
+  margin-top: 2rem;
 }
 
 .bottom-head {
@@ -387,8 +400,7 @@ export default {
   width: 100%;
   justify-content: center;
   align-items: flex-start;
-  padding-top: 10rem;
-  padding-left: 6rem;
+  padding: 2rem 3rem;
 }
 
 .bottom-head-text {
@@ -409,10 +421,11 @@ export default {
 .black-band {
   margin-top: 3rem;
   width: 100%;
-  height: 45rem;
+  min-height: 45rem;
+  height: auto;
   background: black;
   color: white;
-  padding: 4rem;
+  padding: 4rem 2.5rem;
 }
 .line-item-container {
   width: 100%;
@@ -421,37 +434,38 @@ export default {
   flex-direction: column;
   &:nth-child(odd){
     & > div:last-child {
-      height: 7rem;
+      height: 13rem;
     }
   }
   &:nth-child(even){
     & > div:first-child {
-      height: 7rem;
+      height: 13rem;
     }
   }
 
 }
 
 .line-item {
-
   font-size: 0.85rem;
-  line-height: 1rem;
-  height: 7rem;
+  line-height: 1.15rem;
+  height: 13rem;
+  padding: 0 0.5rem;
   text-align: center;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 10px;
   & > div {
 
     &:nth-child(1){
       display: flex;
       align-items: center;
-      height: 100%;
     }
 
     & > p{
       text-align: center;
       white-space: pre-line;
+      margin-bottom: 0;
     }
   }
 }
@@ -713,51 +727,26 @@ export default {
   }
 }
 
-@media screen and (max-width: 1150px) {
-  .head-component {
-    flex-direction: column;
+@media screen and (max-width: 991px) {
+  .whatnow-tag {
+    font-size: clamp(1.5rem, 4.2vw, 2.25rem);
   }
 
-  .top-head {
-    position: relative;
-    bottom: 20rem;
+  .white-subtitle-top {
+    font-size: clamp(1.05rem, 2.8vw, 1.5rem);
   }
 
-  .head-img {
-    width: 80%;
+  .white-text {
+    font-size: clamp(0.85rem, 2vw, 1rem);
+  }
+
+  .bottom-head {
+    padding: 2rem;
   }
 
   .map-column {
-    display: none; /* Oculta el mapa en pantallas menores a 1150px */
+    display: none;
   }
-
-  .it-works {
-    margin-top: 0;
-  }
-}
-
-@media screen and (max-width: 1110px) {
-  .head-component {
-    flex-direction: column;
-  }
-
-  .top-head {
-    position: relative;
-    bottom: 20rem;
-  }
-
-  .head-img {
-    width: 80%;
-  }
-
-  .map-img {
-    margin-top: -10rem;
-  }
-
-  .it-works {
-    margin-top: 0;
-  }
-
 }
 
 @media screen and (max-width: 1050px) {
@@ -776,10 +765,6 @@ export default {
 }
 
 @media screen and (max-width: 800px) {
-  .head-component {
-    flex-direction: column;
-  }
-
   .usecases {
     flex-direction: column;
   }
@@ -787,24 +772,29 @@ export default {
   .example-card {
     margin: 1rem
   }
+}
+
+@media screen and (max-width: 600px) {
+  .hero-splash-wrapper {
+    overflow: hidden;
+  }
+
+  .hero-splash-wrapper .head-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: right bottom;
+  }
 
   .top-head {
     position: relative;
-    left: 0rem;
-    bottom: 20rem;
-    padding: 1rem;
-  }
-
-  .head-img {
-    width: 100%;
-  }
-
-  .map-img {
-    margin-top: -10rem;
+    padding: 2.25rem 16% 2.75rem 1.5rem;
   }
 
   .bottom-head {
-    padding-left: 1rem;
+    padding: 1.5rem;
   }
 }
 @media screen and (max-width: 650px) {
@@ -841,15 +831,6 @@ export default {
 
 
 @media screen and (max-width: 1280px) {
-  .white-text {
-    font-size: 1rem;
-  }
-  .white-subtitle {
-    font-size: 2.6rem;
-  }
-  .white-subtitle-top {
-    font-size: 2.6rem;
-  }
   .works-img {
     width: 4rem;
     height: 4rem;
@@ -862,32 +843,9 @@ export default {
 
 }
 @media screen and (max-width: 768px) {
-  .white-text {
-    font-size: 0.9rem;
-  }
-  .white-subtitle {
-    font-size: 2rem;
-  }
-  .white-subtitle-top {
-    font-size: 2rem;
-  }
   .line-item {
-      flex-direction: column;
-      font-size: 0.8rem;
-    }
-}
-@media screen and (max-width: 480px) {
-  .white-subtitle-top {
-    font-size: 1.8rem;
-    margin-top: 70px;
-    margin-bottom: 0;
-    padding-bottom: 0;
-  }
-
-  .white-subtitle {
-    font-size: 1.8rem;
-    margin-top: 0;
-    padding-top: 5px; /* Pequeño espacio para separación visual */
+    flex-direction: column;
+    font-size: 0.8rem;
   }
 }
 
