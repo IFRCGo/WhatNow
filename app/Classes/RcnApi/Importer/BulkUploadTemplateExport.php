@@ -29,7 +29,7 @@ class BulkUploadTemplateExport implements FromArray, ShouldAutoSize, WithEvents
         'Urgency Level',
         'Safety Message'
     ];
-    private $urgencyLevels = '"Immediate,Warning,Anticipated,Assess and Plan,Mitigate Risk,Prepare to Respond,Recover"';
+    private $urgencyLevels = '"Before,During,After,Assess and Plan,Mitigate Risk,Prepare to Respond"';
 
     private $eventTypesDropdown = [];
 

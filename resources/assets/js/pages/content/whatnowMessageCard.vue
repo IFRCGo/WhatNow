@@ -5,7 +5,7 @@
         <h4 class="card-title mb-3">
           {{ $t('content.edit_whatnow.'+stageName) }}
         </h4>
-        <div class="key-message-item" v-for="(keyMessage, index) in stage" :key="'stage'+index">
+        <div class="key-message-item" v-for="(keyMessage, index) in publishedStage" :key="'stage'+index">
           <h5 class="card-text key-message-item-title">
             {{ keyMessage.title  }}
           </h5>
@@ -15,6 +15,9 @@
             </li>
           </ul>
         </div>
+        <p v-if="unpublishedCount > 0" class="text-muted small mb-0 mt-2">
+          {{ $t('content.edit_whatnow.unpublished_messages_note', { count: unpublishedCount }) }}
+        </p>
       </div>
       <div class="button-container mt-4 mb-4 key-message-item-btn">
         <b-button variant="outline-primary" @click="openKeyMessageVisualizer()">
@@ -24,7 +27,7 @@
     </b-card>
     <b-modal size="xl"  ref="keyMessageVisualizer" :hide-footer="true" id="pre-image" centered :hide-header="true">
       <WhatnowPreviewer
-        :keyMessage="stage"
+        :keyMessage="publishedStage"
         :eventType="eventType"
         :stageName="stageName"
         :title="title"
@@ -56,6 +59,18 @@ export default {
   },
   components: {
     WhatnowPreviewer
+  },
+  computed: {
+    publishedStage() {
+      return Array.isArray(this.stage)
+        ? this.stage.filter((message) => message && message.published !== false)
+        : []
+    },
+    unpublishedCount() {
+      return Array.isArray(this.stage)
+        ? this.stage.length - this.publishedStage.length
+        : 0
+    }
   },
   methods: {
     openKeyMessageVisualizer() {

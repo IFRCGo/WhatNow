@@ -434,6 +434,15 @@ final class InstructionController extends ApiController
             'translations.*.title' => 'required|string',
             'translations.*.description' => 'required|string',
             'translations.*.webUrl' => 'nullable|url',
+            'translations.*.stages' => 'nullable|array',
+            'translations.*.stages.*' => [
+                'nullable',
+                'array',
+                InstructionTranslation::publishedKeyMessagesLimitRule(),
+                InstructionTranslation::supportingMessagesLimitRule(),
+            ],
+            'translations.*.stages.*.*.published' => 'sometimes|boolean',
+            'translations.*.stages.*.*.content' => 'nullable|array',
         ]);
 
         $data = $request->all();
@@ -547,6 +556,15 @@ final class InstructionController extends ApiController
             'translations.*.title' => 'required|string',
             'translations.*.description' => 'required|string',
             'translations.*.webUrl' => 'nullable|url',
+            'translations.*.stages' => 'nullable|array',
+            'translations.*.stages.*' => [
+                'nullable',
+                'array',
+                InstructionTranslation::publishedKeyMessagesLimitRule(),
+                InstructionTranslation::supportingMessagesLimitRule(),
+            ],
+            'translations.*.stages.*.*.published' => 'sometimes|boolean',
+            'translations.*.stages.*.*.content' => 'nullable|array',
         ]);
 
         $data = $request->all();
@@ -699,6 +717,14 @@ final class InstructionController extends ApiController
             'title' => 'required|string',
             'description' => 'required|string',
             'stages' => 'array',
+            'stages.*' => [
+                'nullable',
+                'array',
+                InstructionTranslation::publishedKeyMessagesLimitRule(),
+                InstructionTranslation::supportingMessagesLimitRule(),
+            ],
+            'stages.*.*.published' => 'sometimes|boolean',
+            'stages.*.*.content' => 'nullable|array',
         ]);
 
         $translation = InstructionTranslation::createFromRequest($request->all());

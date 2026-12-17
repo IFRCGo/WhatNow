@@ -169,13 +169,12 @@
 
           <p><strong>V2 stage keys</strong></p>
           <ul>
-            <li>immediate</li>
-            <li>warning</li>
-            <li>anticipated</li>
+            <li>before</li>
+            <li>during</li>
+            <li>after</li>
             <li>assess_and_plan</li>
             <li>mitigate_risk</li>
             <li>prepare_to_respond</li>
-            <li>recover</li>
           </ul>
 
           <h3>V1 Legacy WhatNow API</h3>

@@ -87,7 +87,7 @@
                 </b-col>
                 <div class="hazard-card-grid">
                   <div class="hazard-card"
-                    v-for="(stageKey, index) in Object.keys(content.currentTranslation.stages).filter(k => urgency.stages.includes(k) && content.currentTranslation.stages[k]?.length)"
+                    v-for="(stageKey, index) in urgency.stages.filter(k => content.currentTranslation.stages[k]?.length)"
                       :key="'stage'+index"
                     >
                       <whatnow-message-card
@@ -100,7 +100,7 @@
                         :selectedLanguage="selectedLanguage"
                       />
                     </div>
-                    <div v-if="Object.keys(content.currentTranslation.stages).filter(k => urgency.stages.includes(k) && content.currentTranslation.stages[k]?.length).length === 0">
+                    <div v-if="urgency.stages.filter(k => content.currentTranslation.stages[k]?.length).length === 0">
                       <div class="mx-3 hazard-card-content">
                         <p>{{ $t('content.whatnow.no_key_messages') }}</p>
                       </div>
@@ -132,22 +132,28 @@ export default {
       showCollapse: false,
       urgencyLevels: [
         {
-          value: 'early_warning',
-          text: this.$t('content.edit_whatnow.early_warning'),
-          stages: ['immediate', 'warning', 'anticipated'],
-          description: this.$t('content.edit_whatnow.early_warning_description')
+          value: 'before',
+          text: this.$t('content.edit_whatnow.before'),
+          stages: ['before'],
+          description: this.$t('content.edit_whatnow.before_description')
+        },
+        {
+          value: 'during',
+          text: this.$t('content.edit_whatnow.during'),
+          stages: ['during'],
+          description: this.$t('content.edit_whatnow.during_description')
+        },
+        {
+          value: 'after',
+          text: this.$t('content.edit_whatnow.after'),
+          stages: ['after'],
+          description: this.$t('content.edit_whatnow.after_description')
         },
         {
           value: 'disaster_risk_reduction',
           text: this.$t('content.edit_whatnow.disaster_risk_reduction'),
           stages: ['assess_and_plan', 'mitigate_risk', 'prepare_to_respond'],
           description: this.$t('content.edit_whatnow.disaster_risk_reduction_description')
-        },
-        {
-          value: 'recovery',
-          text: this.$t('content.edit_whatnow.recover_title'),
-          stages: ['recover'],
-          description: this.$t('content.edit_whatnow.recovery_description')
         },
       ],
     }
