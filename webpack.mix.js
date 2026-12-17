@@ -14,7 +14,6 @@ if (mix.inProduction()) {
     'vuex',
     'jquery',
     'popper.js',
-    'vue-i18n',
     'vue-meta',
     'vuejs-noty',
     'vue-moment',
